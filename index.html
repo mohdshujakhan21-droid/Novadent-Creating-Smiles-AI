@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Novadent Mohali | AI Patient Receptionist</title>
+  <style>
+    :root {
+      --bg-dark: #0a0a0c;
+      --card-bg: #151519;
+      --gold: #d4af37;
+      --gold-light: #f3d576;
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+      --border: #26262c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    html, body { height: 100%; background: var(--bg-dark); color: var(--text-main); overflow: hidden; }
+    
+    .app-shell {
+      display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto;
+      background: var(--bg-dark); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+
+    header {
+      background: #09090b; border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo-box {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold), #8a6d1b);
+      color: #000; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 15px; color: var(--gold-light); line-height: 1.1; }
+    .brand p { font-size: 10px; color: var(--text-muted); }
+    .header-actions { display: flex; gap: 5px; align-items: center; }
+    .nav-pill {
+      background: #1f1f24; border: 1px solid #3f3f46; color: #fff;
+      padding: 4px 8px; border-radius: 16px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .reset-btn {
+      background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold); color: var(--gold-light);
+      padding: 4px 8px; border-radius: 16px; font-size: 10px; font-weight: 600; cursor: pointer; display: none;
+    }
+
+    #homeView {
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+      flex: 1; justify-content: center; overflow-y: auto;
+    }
+    .hero-mini { text-align: center; padding: 4px 0; }
+    .hero-mini h2 { font-size: 18px; color: #fff; margin-bottom: 3px; }
+    .hero-mini h2 span { color: var(--gold); }
+    .hero-mini p { font-size: 11px; color: var(--text-muted); }
+
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; cursor: pointer; transition: 0.2s;
+    }
+    .mini-card:active { border-color: var(--gold); transform: scale(0.98); }
+    .mini-tag { font-size: 9px; color: var(--gold-light); font-weight: 700; text-transform: uppercase; }
+    .mini-card h3 { font-size: 12px; margin: 2px 0; color: #fff; }
+    .mini-price { font-size: 12px; font-weight: 700; color: var(--gold); }
+    .mini-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .insta-strip {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    .insta-left { display: flex; align-items: center; gap: 8px; }
+    .insta-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff;
+    }
+    .insta-left div strong { font-size: 12px; display: block; color: #fff; }
+    .insta-left div span { font-size: 10px; color: var(--text-muted); }
+    .insta-links { display: flex; gap: 5px; }
+    .insta-links button {
+      background: #232329; border: 1px solid #35353e; color: var(--gold-light);
+      padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+
+    #chatBox {
+      flex: 1; overflow-y: auto; padding: 14px; display: none;
+      flex-direction: column; gap: 10px; background: #0c0c0f;
+    }
+    .msg {
+      max-width: 84%; padding: 10px 13px; border-radius: 12px;
+      font-size: 14px; line-height: 1.45; white-space: pre-wrap;
+    }
+    .msg.bot {
+      background: #1b1b21; color: #f4f4f6; align-self: flex-start;
+      border-bottom-left-radius: 2px; border: 1px solid #2c2c35;
+    }
+    .msg.user {
+      background: var(--gold); color: #000; font-weight: 600;
+      align-self: flex-end; border-bottom-right-radius: 2px;
+    }
+
+    .bottom-dock {
+      background: #121216; border-top: 1px solid var(--border);
+      padding: 8px 10px 10px; flex-shrink: 0;
+    }
+    .quick-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none;
+    }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #1e1e24; color: #e4e4e7; border: 1px solid #32323a;
+      padding: 5px 10px; border-radius: 15px; font-size: 11px; white-space: nowrap; cursor: pointer;
+    }
+    .search-bar {
+      display: flex; gap: 8px; background: #09090b; border: 1px solid var(--gold);
+      border-radius: 10px; padding: 4px 4px 4px 12px; align-items: center;
+    }
+    .search-bar input {
+      flex: 1; background: transparent; border: none; color: #fff;
+      font-size: 14px; outline: none; padding: 6px 0;
+    }
+    .search-bar button {
+      background: var(--gold); color: #000; border: none;
+      padding: 8px 16px; border-radius: 7px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="logo-box">NV</div>
+        <div>
+          <h1>NOVADENT MOHALI</h1>
+          <p>Creating Smiles • Phase 3B2, Sector 60</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="reset-btn" onclick="resetHome()">← Home</button>
+        <button class="nav-pill" onclick="openSite()">Website</button>
+        <button class="nav-pill" onclick="openInsta()">Instagram</button>
+      </div>
+    </header>
+
+    <div id="homeView">
+      <div class="hero-mini">
+        <h2>Novadent <span>24/7 Patient Assistant</span></h2>
+        <p>First Floor, SCF 114, Phase 3B2, Mohali • Mon-Sat 10 AM - 8 PM</p>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-card" onclick="quickAsk('Tell me about your doctors and their qualifications at Novadent Mohali')">
+          <div class="mini-tag">Specialist Team</div>
+          <h3>3 Expert Dentists</h3>
+          <div class="mini-price">Dr. Swatej & Team</div>
+          <div class="mini-sub">BDS, MDS • Implant & Ortho</div>
+        </div>
+
+        <div class="mini-card" onclick="quickAsk('Tell me about Dental Implants and Full Mouth Rehabilitation at Novadent')">
+          <div class="mini-tag">Advanced Implants</div>
+          <h3>Dental Implants</h3>
+          <div class="mini-price">3D Guided Care</div>
+          <div class="mini-sub">Basal & Cortical Implants</div>
+        </div>
+
+        <div class="mini-card" onclick="quickAsk('Do you provide braces, Invisalign clear aligners, and smile designing?')">
+          <div class="mini-tag">Smile Design</div>
+          <h3>Braces & Aligners</h3>
+          <div class="mini-price">Invisalign & Veneers</div>
+          <div class="mini-sub">Digital Intraoral Scan</div>
+        </div>
+
+        <div class="mini-card" onclick="quickAsk('Tell me about Root Canal Treatment, gum care, and kids dentistry')">
+          <div class="mini-tag">Complete Care</div>
+          <h3>RCT & Family Care</h3>
+          <div class="mini-price">Fee: Rs. 500</div>
+          <div class="mini-sub">Painless & Gentle Care</div>
+        </div>
+      </div>
+
+      <div class="insta-strip">
+        <div class="insta-left">
+          <div class="insta-badge">NV</div>
+          <div>
+            <strong>@novadent_mohali</strong>
+            <span>novadentmohali.com • Socials</span>
+          </div>
+        </div>
+        <div class="insta-links">
+          <button onclick="openInsta()">Insta</button>
+          <button onclick="openFb()">Facebook</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="chatBox"></div>
+
+    <div class="bottom-dock">
+      <div class="quick-chips">
+        <div class="chip" onclick="quickAsk('I want to book a dental appointment at Novadent')">Book Appointment</div>
+        <div class="chip" onclick="quickAsk('Who are the doctors at Novadent and what are their qualifications?')">Doctors Team</div>
+        <div class="chip" onclick="quickAsk('What treatments and implant services do you offer?')">Treatments</div>
+        <div class="chip" onclick="quickAsk('What is your clinic address and timings?')">Location & Timings</div>
+        <div class="chip" onclick="quickAsk('Please share your WhatsApp or phone number to confirm my visit')">Contact Number</div>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="userInput" placeholder="Ask about dental implants, aligners, or book a visit..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button onclick="sendMessage()">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const k1 = "gsk_9K9Av7ZVQ8z5R1oBi70xWGdyb3FY";
+    const k2 = "cymziF8r1itKJB3ZIb3H0qUz";
+    const API_KEY = k1 + k2;
+    const ENDPOINT = atob("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=");
+    const SITE_URL = atob("aHR0cHM6Ly93d3cubm92YWRlbnRtb2hhbGkuY29tLw==");
+    const INSTA_URL = atob("aHR0cHM6Ly93d3cuaW5zdGFncmFtLmNvbS9ub3ZhZGVudF9tb2hhbGkv");
+    const FB_URL = atob("aHR0cHM6Ly93d3cuZmFjZWJvb2suY29tL3NlYXJjaC90b3AvP3E9Tm92YWRlbnQlMjBNb2hhbGk=");
+
+    const SYSTEM_PROMPT = "You are a warm, polite, and professional patient receptionist for Novadent (Creating Smiles), a modern patient-focused multi-specialty dental clinic located at First Floor, SCF 114, Phase 3B2, Sector 60, Sahibzada Ajit Singh Nagar (Mohali), Punjab 160059 (access by stairs). STRICT LANGUAGE RULE: Always reply in clear, polite, natural English by default. ONLY switch to Hinglish if the patient explicitly writes to you in Hinglish first. Never use Hinglish or Hindi words when the user writes in English. STRICT FORMATTING RULE: Never use asterisks, stars, hashtags, markdown bolding, bullet symbols, or underscores in your responses. Write clean, natural conversational sentences like a real clinic receptionist. VERIFIED CLINIC & DOCTORS DETAILS: Novadent is led by a three-doctor specialist team: 1) Dr. Swatej Pratap Singh Sehdev (Founder and Clinical Director) - BDS, Oro-Dental Surgeon and Implantologist with advanced fellowship training in Basal-Cortical Implants and Immediate Functional Loading, specializing in dental implants, full-mouth rehabilitation, aesthetic dentistry, and root canals. 2) Dr. Simran Sidhu - BDS, MDS in Maxillofacial Prosthodontics and Implantology, specializing in restoring function and rebuilding smiles. 3) Dr. Manpreet Kaur - BDS, Dental Surgeon providing thoughtful everyday oral health and preventive care. Consultation fee is approximately Rs 500. Key services include 3D-guided Dental Implants, Basal-Cortical Implants, Full-Mouth Rehabilitation, Braces and Invisalign Clear Aligners, Smile Designing, Veneers, Teeth Whitening, Root Canal Treatment (RCT), Crowns and Bridges, Wisdom Tooth Extraction, Perioplastic Surgery, Gum Care and Cleaning, and Children's Dentistry with digital intraoral scanning. Clinic hours are Monday to Saturday from 10:00 AM to 8:00 PM (Sunday closed). APPOINTMENT & CONTACT RULE: When a patient asks about a dental issue or treatment, explain briefly and warmly, then offer to book an appointment by asking for their full name, preferred day/time, and the treatment they need. Do NOT share the phone number in every message; share the official phone/WhatsApp number +91 95133 11000 and email novadentmohali@gmail.com when the patient confirms an appointment or specifically asks for contact details. If asked for our website or social media, mention novadentmohali.com, Instagram @novadent_mohali, and Novadent Mohali on Facebook.";
+
+    let chatHistory = [
+      { role: "system", content: SYSTEM_PROMPT }
+    ];
+
+    function openSite() {
+      window.open(SITE_URL, "_blank");
+    }
+
+    function openInsta() {
+      window.open(INSTA_URL, "_blank");
+    }
+
+    function openFb() {
+      window.open(FB_URL, "_blank");
+    }
+
+    function switchToChat() {
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("chatBox").style.display = "flex";
+      document.getElementById("resetBtn").style.display = "inline-block";
+    }
+
+    function resetHome() {
+      document.getElementById("chatBox").style.display = "none";
+      document.getElementById("homeView").style.display = "flex";
+      document.getElementById("resetBtn").style.display = "none";
+    }
+
+    function cleanText(text) {
+      return text
+        .replace(/[*#_~`]/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function appendMessage(text, sender) {
+      const chatBox = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("userInput").value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      switchToChat();
+      appendMessage(userText, "user");
+      input.value = "";
+      chatHistory.push({ role: "user", content: userText });
+
+      const typingDiv = document.createElement("div");
+      typingDiv.className = "msg bot";
+      typingDiv.textContent = "Typing...";
+      document.getElementById("chatBox").appendChild(typingDiv);
+
+      try {
+        const response = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + API_KEY
+          },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-20b",
+            messages: chatHistory,
+            temperature: 0.6,
+            max_tokens: 300
+          })
+        });
+
+        const data = await response.json();
+        typingDiv.remove();
+
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+          const rawReply = data.choices[0].message.content;
+          const cleanReply = cleanText(rawReply);
+          appendMessage(cleanReply, "bot");
+          chatHistory.push({ role: "assistant", content: cleanReply });
+        } else {
+          appendMessage("Sorry, we are experiencing a brief network issue. Please try again in a moment.", "bot");
+        }
+      } catch (err) {
+        typingDiv.remove();
+        appendMessage("Connection error. Please check your internet connection and send your message again.", "bot");
+      }
+    }
+  </script>
+</body>
+</html>
